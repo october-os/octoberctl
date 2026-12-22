@@ -4,12 +4,22 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 
 	"github.com/go-git/go-git/v5"
 )
 
 // Updates the October Linux configuration.
 func Update(force bool) error {
+	isAfterNoctalia, err := isAfterNoctaliaUpdate()
+	if err != nil {
+		return err
+	}
+	if !isAfterNoctalia {
+		fmt.Println("WARNING: The configuration has been updated to Noctalia. Please run octoberctl with --migrate-to-noctalia")
+		return nil
+	}
+
 	fmt.Println("Updating October configuration...")
 
 	userConfigDir, err := os.UserConfigDir()
@@ -75,4 +85,19 @@ func pull(repository *git.Repository, octoberConfigPath string) error {
 	cmd.Dir = octoberConfigPath
 
 	return cmd.Run()
+}
+
+// Checks if the user has migrated the configuration to Noctalia
+func isAfterNoctaliaUpdate() (bool, error) {
+	homePath := os.Getenv("HOME")
+	noctaliaDirPath := path.Join(homePath, ".config", "noctalia")
+
+	info, err := os.Stat(noctaliaDirPath)
+	if err == nil && info.IsDir() {
+		return true, nil
+	} else if os.IsNotExist(err) {
+		return false, nil
+	}
+
+	return false, err
 }
