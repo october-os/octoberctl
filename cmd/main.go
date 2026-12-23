@@ -85,6 +85,7 @@ func main() {
 				fmt.Printf("failed to migrate: %s\n", err.Error())
 				os.Exit(10)
 			}
+			return
 		}
 
 		if err := update.Update(forcePtr); err != nil {
