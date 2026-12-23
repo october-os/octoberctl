@@ -9,3 +9,10 @@ sudo pacman -S noctalia
 
 mkdir ~/.config/october-config/noctalia
 ln -sf ~/.config/october-config/noctalia ~/.config/noctalia
+
+rm ~/.config/october-config/hypr/base/colors.conf
+rm ~/.config/october-config/hypr/base/colors.lua
+rm ~/.config/october-config/kitty/colors-kitty.conf
+rm -r ~/.config/october-config/quickshell/
+rm -r ~/.config/october-config/styles
+rm -r ~/.config/october-config/swayosd/
