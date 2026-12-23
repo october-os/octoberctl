@@ -11,6 +11,7 @@ import (
 )
 
 var updateFlagSet *flag.FlagSet
+var migrateToNoctalia bool
 var forcePtr bool
 
 var wallpaperFlagSet *flag.FlagSet
@@ -28,6 +29,10 @@ var peekPfp bool
 func initFlags() {
 	updateFlagSet = flag.NewFlagSet("update", flag.ExitOnError)
 	updateFlagSet.BoolVar(&forcePtr, "f", false, "Force the update even if local changes are found")
+	updateFlagSet.BoolVar(&migrateToNoctalia,
+		"migrate-to-noctalia",
+		false,
+		"Migrate the configuration to the new noctalia")
 
 	wallpaperFlagSet = flag.NewFlagSet("wallpaper", flag.ExitOnError)
 	wallpaperFlagSet.BoolVar(&listWalls, "l", false, "List all wallpapers")
@@ -75,6 +80,14 @@ func main() {
 	switch os.Args[1] {
 	case "update":
 		updateFlagSet.Parse(subArgs)
+		if migrateToNoctalia {
+			if err := update.MigrateToNoctalia(); err != nil {
+				fmt.Printf("failed to migrate: %s\n", err.Error())
+				os.Exit(10)
+			}
+			return
+		}
+
 		if err := update.Update(forcePtr); err != nil {
 			fmt.Printf("failed to update: %s\n", err.Error())
 			os.Exit(1)
