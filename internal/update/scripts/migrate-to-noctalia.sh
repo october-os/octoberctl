@@ -9,6 +9,7 @@ sudo pacman -S noctalia --noconfirm
 
 mkdir ~/.config/october-config/noctalia
 ln -sf ~/.config/october-config/noctalia ~/.config/noctalia
+touch ~/.config/october-config/hypr/noctalia.lua
 
 rm ~/.config/october-config/hypr/base/colors.conf
 rm ~/.config/october-config/hypr/base/colors.lua
