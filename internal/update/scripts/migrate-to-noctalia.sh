@@ -6,3 +6,5 @@ rm ~/.config/wofi
 
 sudo pacman -Rns quickshell python-pywal16 hyprlock hyprshot awww swayosd wofi nwg-displays upower
 sudo pacman -S noctalia
+
+ln -sf ~/.config/october-config/noctalia ~/.config/noctalia
