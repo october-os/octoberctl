@@ -1,6 +1,7 @@
 package update
 
 import (
+	_ "embed"
 	"fmt"
 	"os"
 	"os/exec"
@@ -8,6 +9,9 @@ import (
 
 	"github.com/go-git/go-git/v5"
 )
+
+//go:embed scripts/migrate-to-noctalia.sh
+var noctaliaMigrationScript string
 
 // Updates the October Linux configuration.
 func Update(force bool) error {
@@ -54,6 +58,35 @@ func Update(force bool) error {
 	}
 
 	fmt.Println("October configuration updated.")
+	return nil
+}
+
+// MigrateToNoctalia runs the migration script and then a configuration update.
+func MigrateToNoctalia() error {
+	isAfterNoctalia, err := isAfterNoctaliaUpdate()
+	if err != nil {
+		return err
+	}
+	if isAfterNoctalia {
+		fmt.Println("You already migrated to Noctalia.")
+		return nil
+	}
+
+	fmt.Println("Starting the migration to Noctalia...")
+
+	cmd := exec.Command("/bin/bash", "-c", noctaliaMigrationScript)
+	if err := cmd.Run(); err != nil {
+		return err
+	}
+
+	fmt.Println("Migration done!")
+
+	if err := Update(true); err != nil {
+		return err
+	}
+
+	fmt.Println("The migration is finished! You can restart Hyprland and everything should work again.")
+
 	return nil
 }
 
